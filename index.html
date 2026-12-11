@@ -2776,6 +2776,12 @@
     return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
   }
 
+  function isFullscreenSupported() {
+    if (document.fullscreenEnabled === false || document.webkitFullscreenEnabled === false) return false;
+    const t = document.documentElement;
+    return Boolean(t.requestFullscreen || t.webkitRequestFullscreen || t.mozRequestFullScreen || t.msRequestFullscreen);
+  }
+
   function syncFullscreenUI() {
     const active = Boolean(getNativeFullscreenEl()) || pseudoFullscreen;
     document.body.classList.toggle('is-fullscreen', active);
@@ -2784,11 +2790,14 @@
       btnFullscreen.textContent = active ? 'EXIT (V)' : 'FULL (V)';
     }
     resizeCanvas();
+    requestAnimationFrame(resizeCanvas);
     setTimeout(resizeCanvas, 60);
     setTimeout(resizeCanvas, 180);
   }
 
   async function toggleFullscreen() {
+    if (btnFullscreen) btnFullscreen.blur();
+    if (btnExitFullscreen) btnExitFullscreen.blur();
     const nativeEl = getNativeFullscreenEl();
     if (nativeEl) {
       pseudoFullscreen = false;
@@ -2806,17 +2815,20 @@
     }
     const target = document.documentElement;
     const req = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen;
-    if (req) {
+    if (isFullscreenSupported() && req) {
       try {
         const res = req.call(target);
         if (res && typeof res.then === 'function') {
           await res;
         }
-        syncFullscreenUI();
-        return;
       } catch (e) {
-        // Fallback to pseudo-fullscreen when iframe/browser blocks native fullscreen
+        // Blocked by iframe / browser policy
       }
+      if (!getNativeFullscreenEl()) {
+        pseudoFullscreen = true;
+      }
+      syncFullscreenUI();
+      return;
     }
     pseudoFullscreen = true;
     syncFullscreenUI();
@@ -2825,11 +2837,20 @@
   if (btnFullscreen) btnFullscreen.addEventListener('click', toggleFullscreen);
   if (btnExitFullscreen) btnExitFullscreen.addEventListener('click', toggleFullscreen);
   document.addEventListener('fullscreenchange', () => {
-    if (!getNativeFullscreenEl()) pseudoFullscreen = false;
-    syncFullscreenUI();
+    if (!getNativeFullscreenEl() && !pseudoFullscreen) syncFullscreenUI();
+    else if (getNativeFullscreenEl()) { pseudoFullscreen = false; syncFullscreenUI(); }
+    else syncFullscreenUI();
   });
   document.addEventListener('webkitfullscreenchange', () => {
-    if (!getNativeFullscreenEl()) pseudoFullscreen = false;
+    if (getNativeFullscreenEl()) pseudoFullscreen = false;
+    syncFullscreenUI();
+  });
+  document.addEventListener('fullscreenerror', () => {
+    pseudoFullscreen = true;
+    syncFullscreenUI();
+  });
+  document.addEventListener('webkitfullscreenerror', () => {
+    pseudoFullscreen = true;
     syncFullscreenUI();
   });
   window.addEventListener('orientationchange', () => {
