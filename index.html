@@ -121,8 +121,47 @@
     touch-action: none;
     overflow: hidden;
   }
+  body.is-fullscreen {
+    background: #000;
+  }
+  body.is-fullscreen .topbar {
+    display: none !important;
+  }
+  body.is-fullscreen .app {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 900;
+    background: #000;
+  }
+  .exit-full-btn {
+    display: none;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 28;
+    background: rgba(15, 23, 42, 0.58);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    opacity: 0.48;
+    transition: opacity 0.18s, background 0.18s;
+    backdrop-filter: blur(4px);
+  }
+  .exit-full-btn:hover, .exit-full-btn:active {
+    opacity: 0.96;
+    background: rgba(30, 41, 59, 0.9);
+  }
+  body.is-fullscreen .exit-full-btn {
+    display: block;
+  }
+
   canvas#gameCanvas {
-    background: #05060a;
     border: none;
     border-radius: 0;
     image-rendering: pixelated;
@@ -820,6 +859,7 @@
     </div>
     <div class="btn-row">
       <button id="btnPause" class="ctrl-btn" type="button">PAUSE (P)</button>
+      <button id="btnFullscreen" class="ctrl-btn" type="button" title="全画面表示切替 (V)">FULL (V)</button>
       <button id="btnSystem" class="ctrl-btn" type="button">SYSTEM ▾</button>
     </div>
     <div id="sysMenu" class="sys-menu">
@@ -835,6 +875,7 @@
   <div class="stage-wrap" id="stageWrap">
     <canvas id="gameCanvas" width="480" height="270"></canvas>
     <button id="floatingPower" class="floating-pwr" type="button">POWER UP</button>
+    <button id="btnExitFullscreen" class="exit-full-btn" type="button" title="全画面を終了 (V / ESC)">⛶ EXIT FULL</button>
 
     <div class="overlay title-mode" id="overlay">
       <div class="modal" id="modalContent">
@@ -1085,6 +1126,7 @@
           <tr><td><b>SOUND</b></td><td>M キー</td><td>BGM・効果音・音声のON/OFF</td></tr>
           <tr><td><b>STAGE SELECT</b></td><td>-</td><td>タイトル／ステージ選択へ戻る</td></tr>
           <tr><td><b>RESTART</b></td><td>-</td><td>現在のステージを最初からやり直す</td></tr>
+          <tr><td><b>FULL</b></td><td>V キー</td><td>全画面／疑似フルスクリーン表示の切替</td></tr>
           <tr><td><b>PAD</b></td><td>自動認識</td><td>ゲームパッド接続状態（ON/OFF）</td></tr>
         </table>
         <div class="sfc-tip" style="margin-bottom:4px;">
@@ -2724,6 +2766,72 @@
     canvas.style.height = ch + 'px';
   }
   window.addEventListener('resize', resizeCanvas);
+
+  // Fullscreen & Pseudo-Fullscreen Toggle
+  const btnFullscreen = document.getElementById('btnFullscreen');
+  const btnExitFullscreen = document.getElementById('btnExitFullscreen');
+  let pseudoFullscreen = false;
+
+  function getNativeFullscreenEl() {
+    return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+  }
+
+  function syncFullscreenUI() {
+    const active = Boolean(getNativeFullscreenEl()) || pseudoFullscreen;
+    document.body.classList.toggle('is-fullscreen', active);
+    if (btnFullscreen) {
+      btnFullscreen.classList.toggle('active', active);
+      btnFullscreen.textContent = active ? 'EXIT (V)' : 'FULL (V)';
+    }
+    resizeCanvas();
+    setTimeout(resizeCanvas, 60);
+    setTimeout(resizeCanvas, 180);
+  }
+
+  async function toggleFullscreen() {
+    const nativeEl = getNativeFullscreenEl();
+    if (nativeEl) {
+      pseudoFullscreen = false;
+      try {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (e) {}
+      syncFullscreenUI();
+      return;
+    }
+    if (pseudoFullscreen) {
+      pseudoFullscreen = false;
+      syncFullscreenUI();
+      return;
+    }
+    const target = document.documentElement;
+    const req = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen;
+    if (req) {
+      try {
+        const res = req.call(target);
+        if (res && typeof res.then === 'function') {
+          await res;
+        }
+        syncFullscreenUI();
+        return;
+      } catch (e) {
+        // Fallback to pseudo-fullscreen when iframe/browser blocks native fullscreen
+      }
+    }
+    pseudoFullscreen = true;
+    syncFullscreenUI();
+  }
+
+  if (btnFullscreen) btnFullscreen.addEventListener('click', toggleFullscreen);
+  if (btnExitFullscreen) btnExitFullscreen.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', () => {
+    if (!getNativeFullscreenEl()) pseudoFullscreen = false;
+    syncFullscreenUI();
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    if (!getNativeFullscreenEl()) pseudoFullscreen = false;
+    syncFullscreenUI();
+  });
   window.addEventListener('orientationchange', () => {
     setTimeout(resizeCanvas, 120);
   });
@@ -2778,6 +2886,13 @@
       }
       if (e.code === 'KeyG') {
         toggleGod();
+      }
+      if (e.code === 'KeyV') {
+        toggleFullscreen();
+      }
+      if (e.code === 'Escape' && pseudoFullscreen && game.state !== 'gameover') {
+        pseudoFullscreen = false;
+        syncFullscreenUI();
       }
     }
     keys[e.code] = true;
