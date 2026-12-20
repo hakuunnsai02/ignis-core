@@ -629,6 +629,16 @@
     cursor: pointer;
   }
   .floating-pwr:active { background: rgba(255, 107, 43, 0.55); }
+  body.gamepad-active .touch-bar,
+  body.gamepad-active .floating-pwr {
+    display: none !important;
+  }
+  .gp-focus {
+    outline: 2.5px solid #fde047 !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.88), inset 0 0 8px rgba(250, 204, 21, 0.25) !important;
+    z-index: 5 !important;
+  }
 
   @media (orientation: landscape) {
     .app {
@@ -3474,6 +3484,9 @@ let prevGpButtons = [];
 let prevGpDirX = 0;
 let gpConnectedState = false;
 function updatePadStatusUI(connected, label) {
+if (document && document.body) {
+document.body.classList.toggle('gamepad-active', !!connected);
+}
 if (!padStatusEl) return;
 if (connected) {
 padStatusEl.textContent = 'PAD: ON';
@@ -3497,6 +3510,8 @@ const active = Array.from(pads || []).find(p => p && p.connected);
 gpConnectedState = !!active;
 updatePadStatusUI(gpConnectedState, active ? active.id : '');
 if (!gpConnectedState) {
+document.querySelectorAll('.gp-focus').forEach(el => el.classList.remove('gp-focus'));
+window._gpCtx = '';
 gpMoveX = 0;
 gpMoveY = 0;
 prevGpButtons = [];
@@ -3555,15 +3570,147 @@ break;
 }
 }
 const dirX = ax < -0.5 ? -1 : (ax > 0.5 ? 1 : 0);
-if (game.state === 'title') {
-if (dirX !== 0 && dirX !== prevGpDirX) {
-const nextSt = Math.max(1, Math.min(3, selectedStage + (dirX > 0 ? 1 : -1)));
-applyStageSelection(nextSt);
+const dirY = ay < -0.5 ? -1 : (ay > 0.5 ? 1 : 0);
+const dXTrig = dirX !== 0 && dirX !== prevGpDirX;
+const dYTrig = dirY !== 0 && dirY !== window._prevGpDirY;
+window._prevGpDirY = dirY;
+
+const clearGpFocus = () => {
+document.querySelectorAll('.gp-focus').forEach(el => el.classList.remove('gp-focus'));
+};
+const setGpFocusEl = (el) => {
+clearGpFocus();
+if (el) el.classList.add('gp-focus');
+};
+const gpConfirm = justPressed(0) || justPressed(9);
+const gpBack = justPressed(1) || justPressed(8);
+
+const nePanel = document.getElementById('nameEntryPanel');
+const hiPanel = document.getElementById('hiScorePanel');
+const manOverlay = document.getElementById('manualOverlay');
+const stgPanel = document.getElementById('stageSelectPanel');
+const isOpen = (el) => !!(el && !el.classList.contains('hidden'));
+
+if (isOpen(nePanel)) {
+const items = [
+document.getElementById('neChar0'),
+document.getElementById('neChar1'),
+document.getElementById('neChar2'),
+document.getElementById('btnNameEntryOk'),
+document.getElementById('btnNameEntrySkip')
+].filter(Boolean);
+window._gpNeIdx = (typeof window._gpNeIdx === 'number') ? window._gpNeIdx : 0;
+if (window._gpCtx !== 'ne') { window._gpCtx = 'ne'; window._gpNeIdx = 0; }
+if (dXTrig) window._gpNeIdx = (window._gpNeIdx + dirX + items.length) % items.length;
+if (dYTrig) {
+if (window._gpNeIdx < 3) {
+const s = window._gpNeIdx;
+neSlotIdx[s] = (neSlotIdx[s] - dirY + NE_CHARS.length) % NE_CHARS.length;
+syncNeDisplay();
+} else {
+window._gpNeIdx = (window._gpNeIdx === 3) ? 4 : 3;
 }
-if (justPressed(0) || justPressed(1) || justPressed(9)) {
-startNewGame(selectedStage, false);
+}
+const cur = items[window._gpNeIdx];
+setGpFocusEl(cur);
+if (gpConfirm) {
+if (window._gpNeIdx < 2) window._gpNeIdx++;
+else if (window._gpNeIdx === 2) window._gpNeIdx = 3;
+else if (cur) cur.click();
+} else if (gpBack) {
+if (window._gpNeIdx > 0 && window._gpNeIdx < 3) window._gpNeIdx--;
+else submitNameEntry(true);
+}
+} else if (isOpen(hiPanel)) {
+const items = [
+document.getElementById('btnHiScoreRetry'),
+document.getElementById('btnHiScoreTitle'),
+document.getElementById('btnCloseHiScore')
+].filter(el => el && el.offsetParent !== null);
+if (window._gpCtx !== 'hi') { window._gpCtx = 'hi'; window._gpHiIdx = 0; }
+if (items.length > 0) {
+window._gpHiIdx = Math.max(0, Math.min(items.length - 1, window._gpHiIdx || 0));
+if (dXTrig || dYTrig) {
+const step = dXTrig ? dirX : dirY;
+window._gpHiIdx = (window._gpHiIdx + step + items.length) % items.length;
+}
+setGpFocusEl(items[window._gpHiIdx]);
+if (gpConfirm) items[window._gpHiIdx].click();
+}
+if (gpBack) {
+const bc = document.getElementById('btnCloseHiScore');
+if (bc) bc.click();
+}
+} else if (isOpen(manOverlay)) {
+const items = [
+document.getElementById('btnManualPrev'),
+document.getElementById('btnManualNext'),
+document.getElementById('btnManualClose')
+].filter(Boolean);
+if (window._gpCtx !== 'man') { window._gpCtx = 'man'; window._gpManIdx = 1; }
+if (dXTrig) {
+const b = document.getElementById(dirX > 0 ? 'btnManualNext' : 'btnManualPrev');
+if (b) b.click();
+window._gpManIdx = dirX > 0 ? 1 : 0;
+}
+if (dYTrig) {
+window._gpManIdx = (window._gpManIdx + dirY + items.length) % items.length;
+}
+setGpFocusEl(items[window._gpManIdx]);
+if (gpConfirm && items[window._gpManIdx]) items[window._gpManIdx].click();
+if (gpBack) {
+const bc = document.getElementById('btnManualClose');
+if (bc) bc.click();
+}
+} else if (isOpen(stgPanel)) {
+const stgBtns = [0,1,2,3,4,5].map(k => document.getElementById('selStage' + k)).filter(Boolean);
+const launchBtn = document.getElementById('btnStageLaunch');
+const closeBtn = document.getElementById('btnCloseStageSelect');
+const all = [...stgBtns, launchBtn, closeBtn].filter(Boolean);
+if (window._gpCtx !== 'stg') { window._gpCtx = 'stg'; window._gpStgIdx = Math.max(0, Math.min(5, selectedStage)); }
+let idx = Math.max(0, Math.min(all.length - 1, window._gpStgIdx || 0));
+if (dXTrig) {
+if (idx < 6) idx = (idx % 2 === 0) ? idx + (dirX > 0 ? 1 : 1) : idx + (dirX > 0 ? -1 : -1);
+else idx = (idx === 6) ? 7 : 6;
+}
+if (dYTrig) {
+if (idx < 6) {
+const next = idx + dirY * 2;
+if (next >= 0 && next < 6) idx = next;
+else if (next >= 6) idx = (idx % 2 === 0) ? 6 : 7;
+} else if (dirY < 0) {
+idx = (idx === 6) ? 4 : 5;
+}
+}
+window._gpStgIdx = idx;
+if (idx < 6) applyStageSelection(idx);
+setGpFocusEl(all[idx]);
+if (gpConfirm) {
+if (idx < 6 && launchBtn) launchBtn.click();
+else if (all[idx]) all[idx].click();
+} else if (gpBack && closeBtn) {
+closeBtn.click();
+}
+} else if (game.state === 'title') {
+const titleBtns = [
+document.getElementById('btnStart'),
+document.getElementById('btnOpenStageSelect'),
+document.getElementById('btnManual'),
+document.getElementById('btnOpenHiScore'),
+document.getElementById('btnCredits')
+].filter(Boolean);
+if (window._gpCtx !== 'title') { window._gpCtx = 'title'; window._gpTitleIdx = 0; }
+if (titleBtns.length > 0) {
+window._gpTitleIdx = Math.max(0, Math.min(titleBtns.length - 1, window._gpTitleIdx || 0));
+if (dXTrig || dYTrig) {
+const step = dXTrig ? dirX : dirY;
+window._gpTitleIdx = (window._gpTitleIdx + step + titleBtns.length) % titleBtns.length;
+}
+setGpFocusEl(titleBtns[window._gpTitleIdx]);
+if (gpConfirm) titleBtns[window._gpTitleIdx].click();
 }
 } else if (game.state === 'playing') {
+if (window._gpCtx !== 'play') { window._gpCtx = 'play'; clearGpFocus(); }
 if (isPressed(0) || isPressed(2) || isPressed(7)) {
 shotPressedOnce = true;
 }
@@ -3579,11 +3726,28 @@ toggleMute();
 if (justPressed(4)) {
 toggleFullPower();
 }
-} else if (game.state === 'paused' || game.state === 'gameover' || game.state === 'victory') {
-if (justPressed(0) || justPressed(9)) {
+} else if (game.state === 'gameover') {
+if (window._gpCtx !== 'go') { window._gpCtx = 'go'; clearGpFocus(); }
+if ((game.gameOverTimer || 0) > 45) {
+if (gpConfirm) {
+if (pendingNameEntry) openNameEntry();
+else startNewGame(game.stage, false);
+} else if (gpBack) {
+if (pendingNameEntry) openNameEntry();
+else showTitleScreen();
+}
+}
+} else if (game.state === 'credits') {
+if (window._gpCtx !== 'cr') { window._gpCtx = 'cr'; clearGpFocus(); }
+if (game.cr && game.cr.t > 120 && (gpConfirm || gpBack)) {
+game.cr.t = game.cr.t < 2150 ? 2150 : 2550;
+}
+} else if (game.state === 'paused' || game.state === 'victory') {
+if (window._gpCtx !== 'modal') { window._gpCtx = 'modal'; clearGpFocus(); }
+if (gpConfirm) {
 const actionBtn = document.getElementById('modalActionBtn');
 if (actionBtn) actionBtn.click();
-} else if (justPressed(1) || justPressed(8)) {
+} else if (gpBack) {
 if (game.state === 'paused') {
 togglePause();
 } else {
