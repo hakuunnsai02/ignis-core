@@ -102,7 +102,7 @@
     z-index: 50;
     flex-direction: column;
     gap: 6px;
-    min-width: 176px;
+    min-width: 218px;
     padding: 10px;
     background: rgba(12, 16, 28, 0.94);
     border: 1px solid rgba(56, 189, 248, 0.45);
@@ -111,6 +111,38 @@
     backdrop-filter: blur(8px);
   }
   .sys-menu.open { display: flex; }
+  .sys-vol-box {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px 9px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 6px;
+  }
+  .sys-vol-row {
+    display: grid;
+    grid-template-columns: 38px 1fr 34px;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #cbd5e1;
+    letter-spacing: 0.04em;
+  }
+  .sys-vol-row input[type="range"] {
+    width: 100%;
+    height: 16px;
+    margin: 0;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .sys-vol-val {
+    text-align: right;
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    color: #7dd3fc;
+  }
   .sys-menu .ctrl-btn { width: 100%; text-align: left; font-size: 12px; padding: 6px 10px; }
 
   .stage-wrap {
@@ -286,6 +318,111 @@
     backdrop-filter: blur(4px);
   }
   .stage-sel-overlay.hidden { display: none; }
+  .hi-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 12px;
+    font-family: 'Orbitron', 'Courier New', monospace;
+    font-size: clamp(11px, 2vw, 13px);
+  }
+  .hi-table th {
+    padding: 5px 6px;
+    color: #7dd3fc;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+  }
+  .hi-table td {
+    padding: 6px 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    color: #e2e8f0;
+    font-weight: 700;
+  }
+  .hi-table tr.hi-top1 td { color: #fde047; text-shadow: 0 0 8px rgba(253, 224, 71, 0.45); }
+  .hi-table tr.hi-top2 td { color: #bae6fd; }
+  .hi-table tr.hi-top3 td { color: #fdba74; }
+  .hi-table tr.hi-new td {
+    background: rgba(56, 189, 248, 0.18);
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+    animation: hiBlink 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes hiBlink {
+    from { background: rgba(56, 189, 248, 0.10); }
+    to { background: rgba(250, 204, 21, 0.22); }
+  }
+  .ne-slots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 12px 0 10px;
+  }
+  .ne-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .ne-arrow {
+    width: 44px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(15, 23, 42, 0.9);
+    color: #7dd3fc;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ne-arrow:active { transform: scale(0.94); background: rgba(56, 189, 248, 0.25); }
+  .ne-char {
+    width: 46px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 2px solid rgba(250, 204, 21, 0.72);
+    background: rgba(2, 6, 23, 0.92);
+    color: #fde047;
+    font-family: 'Orbitron', 'Courier New', monospace;
+    font-size: 26px;
+    font-weight: 900;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.6);
+  }
+  .ne-text-input {
+    width: 140px;
+    margin: 4px auto 12px;
+    display: block;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    font-family: 'Orbitron', 'Courier New', monospace;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(15, 23, 42, 0.92);
+    color: #ffffff;
+  }
+  .ne-score-banner {
+    font-family: 'Orbitron', 'Courier New', monospace;
+    font-size: clamp(14px, 2.5vw, 18px);
+    font-weight: 900;
+    color: #fde047;
+    text-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+    margin: 4px 0 8px;
+  }
+  .hi-btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
   .stage-sel-card {
     width: min(560px, 94vw);
     border-radius: 10px;
@@ -923,6 +1060,12 @@
       <button id="btnAutoPilot" class="ctrl-btn" type="button">AI自動操作: OFF (I)</button>
       <button id="btnGod" class="ctrl-btn" type="button">無敵: OFF (G)</button>
       <button id="btnMute" class="ctrl-btn active" type="button">SOUND: ON (M)</button>
+      <div class="sys-vol-box" id="sysVolBox">
+        <label class="sys-vol-row"><span>BGM</span><input id="volBgm" type="range" min="0" max="100" step="5" value="100"><span id="volBgmVal" class="sys-vol-val">100%</span></label>
+        <label class="sys-vol-row"><span>SE</span><input id="volSfx" type="range" min="0" max="100" step="5" value="100"><span id="volSfxVal" class="sys-vol-val">100%</span></label>
+        <label class="sys-vol-row"><span>音声</span><input id="volVoice" type="range" min="0" max="100" step="5" value="100"><span id="volVoiceVal" class="sys-vol-val">100%</span></label>
+      </div>
+      <button id="btnSysHiScore" class="ctrl-btn" type="button">HI-SCORE</button>
       <button id="btnSysCredits" class="ctrl-btn" type="button">STAFF ROLL</button>
       <button id="btnStageSelect" class="ctrl-btn" type="button">STAGE SELECT</button>
       <button id="btnRestart" class="ctrl-btn" type="button">RESTART</button>
@@ -965,6 +1108,7 @@
             <button id="btnStart" class="start-btn" type="button">MISSION START</button>
             <button id="btnOpenStageSelect" class="start-btn manual-btn" type="button">🗺 ステージセレクト</button>
             <button id="btnManual" class="start-btn manual-btn" type="button">📖 取扱説明書</button>
+            <button id="btnOpenHiScore" class="start-btn manual-btn" type="button">🏆 ハイスコア</button>
             <button id="btnCredits" class="start-btn manual-btn" type="button">🎬 スタッフロール</button>
           </div>
           <div id="stageSelectPanel" class="stage-sel-overlay hidden" role="dialog" aria-label="STAGE SELECT">
@@ -1322,6 +1466,158 @@ if (saved) highScore = Math.max(highScore, parseInt(saved, 10) || 10000);
 function saveHighScore(val) {
 try { localStorage.setItem('ignis_core_hi', String(val)); } catch (e) {}
 }
+const HI_TABLE_KEY = 'ignis_core_hi_table';
+const DEFAULT_HI_TABLE = [
+  { name: 'IGN', score: 50000, stage: 6, loop: 1 },
+  { name: 'COR', score: 40000, stage: 5, loop: 1 },
+  { name: 'ACE', score: 30000, stage: 4, loop: 1 },
+  { name: 'SKY', score: 25000, stage: 4, loop: 1 },
+  { name: 'VCT', score: 20000, stage: 3, loop: 1 },
+  { name: 'NVA', score: 16000, stage: 3, loop: 1 },
+  { name: 'RDR', score: 13000, stage: 2, loop: 1 },
+  { name: 'JET', score: 10000, stage: 2, loop: 1 },
+  { name: 'PLY', score: 7500, stage: 1, loop: 1 },
+  { name: 'CPU', score: 5000, stage: 1, loop: 1 }
+];
+let hiScoreTable = DEFAULT_HI_TABLE.map(x => ({ ...x }));
+try {
+  const raw = JSON.parse(localStorage.getItem(HI_TABLE_KEY) || 'null');
+  if (Array.isArray(raw) && raw.length > 0) {
+    hiScoreTable = raw
+      .filter(x => x && typeof x.score === 'number')
+      .map(x => ({
+        name: String(x.name || 'AAA').toUpperCase().replace(/[^A-Z0-9\-!. ]/g, '').slice(0, 3).padEnd(3, ' '),
+        score: Math.max(0, Math.floor(x.score)),
+        stage: Math.max(1, Math.min(6, Math.floor(x.stage || 1))),
+        loop: Math.max(1, Math.floor(x.loop || 1))
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10);
+  }
+} catch (e) {}
+if (hiScoreTable.length > 0 && hiScoreTable[0].score > highScore) {
+  highScore = hiScoreTable[0].score;
+  saveHighScore(highScore);
+}
+function saveHiScoreTable() {
+  try { localStorage.setItem(HI_TABLE_KEY, JSON.stringify(hiScoreTable)); } catch (e) {}
+  if (hiScoreTable.length > 0 && hiScoreTable[0].score > highScore) {
+    highScore = hiScoreTable[0].score;
+    saveHighScore(highScore);
+  }
+}
+function isAssistActive() {
+  return !!(fullPowerMode || godMode || autoPilot || (typeof game !== 'undefined' && game && game.usedAssist));
+}
+function qualifiesForHiScore(sc) {
+  if (isAssistActive()) return false;
+  if (!sc || sc <= 0) return false;
+  if (hiScoreTable.length < 10) return true;
+  return sc > hiScoreTable[hiScoreTable.length - 1].score;
+}
+function ordinalRank(n) {
+  if (n === 1) return '1ST';
+  if (n === 2) return '2ND';
+  if (n === 3) return '3RD';
+  return n + 'TH';
+}
+let pendingNameEntry = false;
+let nameEntryActive = false;
+let hiScoreOpenFromGameOver = false;
+let lastEnteredHiIdx = -1;
+const NE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-!. ';
+let neSlotIdx = [0, 0, 0];
+function syncNeDisplay() {
+  let s = '';
+  for (let i = 0; i < 3; i++) {
+    const ch = NE_CHARS[neSlotIdx[i]] || 'A';
+    s += ch;
+    const el = document.getElementById('neChar' + i);
+    if (el) el.textContent = ch === ' ' ? '_' : ch;
+  }
+  const inp = document.getElementById('neTextInput');
+  if (inp && inp.value.toUpperCase() !== s) inp.value = s;
+}
+function renderHiScoreTable() {
+  const body = document.getElementById('hiScoreBody');
+  if (!body) return;
+  body.innerHTML = '';
+  hiScoreTable.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    if (i === lastEnteredHiIdx) tr.className = 'hi-new';
+    else if (i === 0) tr.className = 'hi-top1';
+    else if (i === 1) tr.className = 'hi-top2';
+    else if (i === 2) tr.className = 'hi-top3';
+    const stgLabel = row.loop > 1 ? `L${row.loop}-${row.stage}` : `STG ${row.stage}`;
+    tr.innerHTML = `<td>${ordinalRank(i + 1)}</td><td style="letter-spacing:0.14em;">${row.name.replace(/</g, '&lt;')}</td><td style="text-align:right;">${String(row.score).padStart(7, '0')}</td><td>${stgLabel}</td>`;
+    body.appendChild(tr);
+  });
+}
+function openHiScorePanel(fromGameOver = false) {
+  hiScoreOpenFromGameOver = !!fromGameOver;
+  renderHiScoreTable();
+  const panel = document.getElementById('hiScorePanel');
+  const goBtns = document.getElementById('hiScoreGameOverBtns');
+  if (goBtns) goBtns.style.display = fromGameOver ? 'flex' : 'none';
+  if (panel) panel.classList.remove('hidden');
+}
+function closeHiScorePanel() {
+  const panel = document.getElementById('hiScorePanel');
+  if (panel) panel.classList.add('hidden');
+  if (hiScoreOpenFromGameOver) {
+    hiScoreOpenFromGameOver = false;
+  }
+}
+function openNameEntry() {
+  if (nameEntryActive || isAssistActive()) return;
+  nameEntryActive = true;
+  pendingNameEntry = false;
+  const panel = document.getElementById('nameEntryPanel');
+  const banner = document.getElementById('neScoreBanner');
+  if (banner) banner.textContent = `SCORE ${String(game.score).padStart(7, '0')}   STAGE ${(game.stage || 0) + 1}`;
+  let lastInit = 'AAA';
+  try { lastInit = (localStorage.getItem('ignis_core_last_init') || 'AAA').toUpperCase().slice(0, 3).padEnd(3, 'A'); } catch (e) {}
+  neSlotIdx = [0, 1, 2].map(i => {
+    const pos = NE_CHARS.indexOf(lastInit[i]);
+    return pos >= 0 ? pos : 0;
+  });
+  syncNeDisplay();
+  if (panel) panel.classList.remove('hidden');
+  const inp = document.getElementById('neTextInput');
+  if (inp) setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 60);
+}
+function submitNameEntry(skip = false) {
+  const panel = document.getElementById('nameEntryPanel');
+  if (panel) panel.classList.add('hidden');
+  nameEntryActive = false;
+  if (!skip) {
+    const inp = document.getElementById('neTextInput');
+    const raw = (inp && inp.value ? inp.value : neSlotIdx.map(k => NE_CHARS[k]).join('')).toUpperCase().replace(/[^A-Z0-9\-!. ]/g, '').slice(0, 3).padEnd(3, ' ');
+    try { localStorage.setItem('ignis_core_last_init', raw); } catch (e) {}
+    const entry = {
+      name: raw.trim() ? raw : 'AAA',
+      score: Math.max(0, Math.floor(game.score || 0)),
+      stage: Math.max(1, Math.min(6, (game.stage || 0) + 1)),
+      loop: Math.max(1, Math.floor(game.loop || 1))
+    };
+    hiScoreTable.push(entry);
+    hiScoreTable.sort((a, b) => b.score - a.score);
+    hiScoreTable = hiScoreTable.slice(0, 10);
+    lastEnteredHiIdx = hiScoreTable.indexOf(entry);
+    saveHiScoreTable();
+    ensureAudio();
+    if (sfx && sfx.powerup) sfx.powerup();
+    openHiScorePanel(true);
+  } else {
+    lastEnteredHiIdx = -1;
+    openHiScorePanel(true);
+  }
+}
+function isHiOrNameOpen() {
+  const hp = document.getElementById('hiScorePanel');
+  const np = document.getElementById('nameEntryPanel');
+  return (hp && !hp.classList.contains('hidden')) || (np && !np.classList.contains('hidden'));
+}
 let audioCtx = null;
 let muted = false;
 let sccWaves = null;
@@ -1347,9 +1643,47 @@ pad: ctx.createPeriodicWave(padReal, padImag)
 }
 let dryBus = null;
 let wetBus = null;
+let activeBriefingGain = null;
+let activeVoiceGain = null;
+const VOL_STORE_KEY = 'ignis_core_audio_vol';
+let audioVolumes = { bgm: 1.0, sfx: 1.0, voice: 1.0 };
+try {
+const sv = JSON.parse(localStorage.getItem(VOL_STORE_KEY) || 'null');
+if (sv && typeof sv === 'object') {
+if (typeof sv.bgm === 'number' && !isNaN(sv.bgm)) audioVolumes.bgm = Math.max(0, Math.min(1, sv.bgm));
+if (typeof sv.sfx === 'number' && !isNaN(sv.sfx)) audioVolumes.sfx = Math.max(0, Math.min(1, sv.sfx));
+if (typeof sv.voice === 'number' && !isNaN(sv.voice)) audioVolumes.voice = Math.max(0, Math.min(1, sv.voice));
+}
+} catch (e) {}
+function saveAudioVolumes() {
+try { localStorage.setItem(VOL_STORE_KEY, JSON.stringify(audioVolumes)); } catch (e) {}
+}
+function getBgmTargetGain(base) {
+const b = (typeof base === 'number') ? base : (activeVoiceSource ? 0.22 : (activeBriefingSource ? 0.38 : 0.42));
+return Math.max(0.0001, b * audioVolumes.bgm);
+}
+function applyAudioVolumes() {
+if (audioCtx) {
+const t = audioCtx.currentTime;
+if (dryBus) dryBus.gain.setTargetAtTime(1.20 * audioVolumes.sfx, t, 0.03);
+if (wetBus) wetBus.gain.setTargetAtTime(0.24 * audioVolumes.sfx, t, 0.03);
+if (activeBgmGain) {
+try {
+activeBgmGain.gain.cancelScheduledValues(t);
+activeBgmGain.gain.setTargetAtTime(getBgmTargetGain(), t, 0.04);
+} catch (e) {}
+}
+if (activeBriefingGain) {
+try { activeBriefingGain.gain.setTargetAtTime(Math.max(0.0001, 1.05 * audioVolumes.voice), t, 0.03); } catch (e) {}
+}
+if (activeVoiceGain) {
+try { activeVoiceGain.gain.setTargetAtTime(Math.max(0.0001, 1.05 * audioVolumes.voice), t, 0.03); } catch (e) {}
+}
+}
+}
 function setupAudioBuses(ctx) {
 dryBus = ctx.createGain();
-dryBus.gain.value = 1.20;
+dryBus.gain.value = 1.20 * audioVolumes.sfx;
 if (ctx.createDynamicsCompressor) {
 const comp = ctx.createDynamicsCompressor();
 comp.threshold.value = -10;
@@ -1363,7 +1697,7 @@ comp.connect(ctx.destination);
 dryBus.connect(ctx.destination);
 }
 wetBus = ctx.createGain();
-wetBus.gain.value = 0.24;
+wetBus.gain.value = 0.24 * audioVolumes.sfx;
 const dL = ctx.createDelay(0.4);
 const dR = ctx.createDelay(0.4);
 dL.delayTime.value = 0.095;
@@ -2141,11 +2475,12 @@ if (activeBriefingSource) {
 activeBriefingSource._pausedStop = true;
 try { activeBriefingSource.stop(); } catch (e) {}
 activeBriefingSource = null;
+activeBriefingGain = null;
 }
 activeBriefingMeta = null;
 if (activeBgmGain && audioCtx && !activeVoiceSource) {
 try {
-activeBgmGain.gain.setTargetAtTime(0.55, audioCtx.currentTime, 0.12);
+activeBgmGain.gain.setTargetAtTime(getBgmTargetGain(0.55), audioCtx.currentTime, 0.12);
 } catch (e) {}
 }
 }
@@ -2191,26 +2526,28 @@ stopBriefingVoice(true);
 const src = audioCtx.createBufferSource();
 src.buffer = buf;
 const gain = audioCtx.createGain();
-gain.gain.value = 1.05;
+gain.gain.value = Math.max(0.0001, 1.05 * audioVolumes.voice);
 src.connect(gain);
 gain.connect(audioCtx.destination);
+activeBriefingGain = gain;
 activeBriefingSource = src;
 activeBriefingMeta = { stageNum, startTime: audioCtx.currentTime, baseOffset: offset };
 if (activeBgmGain && audioCtx) {
 try {
 activeBgmGain.gain.cancelScheduledValues(audioCtx.currentTime);
-activeBgmGain.gain.setTargetAtTime(0.38, audioCtx.currentTime, 0.08);
+activeBgmGain.gain.setTargetAtTime(getBgmTargetGain(0.38), audioCtx.currentTime, 0.08);
 } catch (e) {}
 }
 src.onended = () => {
 if (src._pausedStop) return;
 if (activeBriefingSource === src) {
 activeBriefingSource = null;
+activeBriefingGain = null;
 activeBriefingMeta = null;
 }
 if (activeBgmGain && audioCtx && !activeVoiceSource) {
 try {
-activeBgmGain.gain.setTargetAtTime(0.55, audioCtx.currentTime, 0.15);
+activeBgmGain.gain.setTargetAtTime(getBgmTargetGain(0.55), audioCtx.currentTime, 0.15);
 } catch (e) {}
 }
 if (game.briefing && game.briefing.stage === stageNum) {
@@ -2329,26 +2666,28 @@ stopOperatorVoice(false, true);
 const src = audioCtx.createBufferSource();
 src.buffer = operatorVoiceBuf;
 const gain = audioCtx.createGain();
-gain.gain.value = 1.05;
+gain.gain.value = Math.max(0.0001, 1.05 * audioVolumes.voice);
 src.connect(gain);
 gain.connect(audioCtx.destination);
+activeVoiceGain = gain;
 activeVoiceSource = src;
 activeVoiceMeta = { startTime: audioCtx.currentTime, baseOffset: offset };
 if (activeBgmGain && audioCtx) {
 try {
 activeBgmGain.gain.cancelScheduledValues(audioCtx.currentTime);
-activeBgmGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.08);
+activeBgmGain.gain.setTargetAtTime(getBgmTargetGain(0.22), audioCtx.currentTime, 0.08);
 } catch (e) {}
 }
 src.onended = () => {
 if (src._pausedStop) return;
 if (activeVoiceSource === src) {
 activeVoiceSource = null;
+activeVoiceGain = null;
 activeVoiceMeta = null;
 }
 if (activeBgmGain && audioCtx) {
 try {
-activeBgmGain.gain.setTargetAtTime(0.55, audioCtx.currentTime, 0.15);
+activeBgmGain.gain.setTargetAtTime(getBgmTargetGain(0.55), audioCtx.currentTime, 0.15);
 } catch (e) {}
 }
 };
@@ -2374,6 +2713,7 @@ pausedOperatorVoice = null;
 activeVoiceSource._pausedStop = true;
 try { activeVoiceSource.stop(); } catch (e) {}
 activeVoiceSource = null;
+activeVoiceGain = null;
 activeVoiceMeta = null;
 }
 }
@@ -2391,11 +2731,12 @@ if (activeVoiceSource) {
 activeVoiceSource._pausedStop = true;
 try { activeVoiceSource.stop(); } catch (e) {}
 activeVoiceSource = null;
+activeVoiceGain = null;
 }
 activeVoiceMeta = null;
 if (activeBgmGain && audioCtx) {
 try {
-activeBgmGain.gain.setTargetAtTime(0.55, audioCtx.currentTime, 0.12);
+activeBgmGain.gain.setTargetAtTime(getBgmTargetGain(0.55), audioCtx.currentTime, 0.12);
 } catch (e) {}
 }
 if (withStatic && !muted && audioCtx) {
@@ -2415,7 +2756,7 @@ bp.type = 'bandpass';
 bp.frequency.setValueAtTime(1950, t);
 bp.Q.value = 1.1;
 const g = audioCtx.createGain();
-g.gain.setValueAtTime(0.28, t);
+g.gain.setValueAtTime(Math.max(0.0001, 0.28 * audioVolumes.voice), t);
 g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
 src.connect(bp);
 bp.connect(g);
@@ -2613,7 +2954,7 @@ currentBgmTrack = -1;
 }
 const gain = audioCtx.createGain();
 gain.gain.setValueAtTime(0.001, now);
-const targetBgmVol = activeVoiceSource ? 0.22 : (activeBriefingSource ? 0.38 : 0.42);
+const targetBgmVol = getBgmTargetGain(activeVoiceSource ? 0.22 : (activeBriefingSource ? 0.38 : 0.42));
 gain.gain.linearRampToValueAtTime(targetBgmVol, now + 0.35);
 src.connect(gain);
 gain.connect(audioCtx.destination);
@@ -3069,15 +3410,25 @@ if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code
 e.preventDefault();
 }
 ensureAudio();
+if (isHiOrNameOpen()) {
+if (e.code === 'Escape') {
+e.preventDefault();
+if (nameEntryActive) submitNameEntry(true);
+else closeHiScorePanel();
+}
+return;
+}
 if (game.state === 'gameover' && (game.gameOverTimer || 0) > 45 && !e.repeat) {
 if (e.code === 'Enter' || ((e.code === 'Space' || e.code === 'KeyZ') && (game.gameOverTimer || 0) > 120)) {
 e.preventDefault();
-startNewGame(game.stage, false);
+if (pendingNameEntry) openNameEntry();
+else startNewGame(game.stage, false);
 return;
 }
 if (e.code === 'Escape') {
 e.preventDefault();
-showTitleScreen();
+if (pendingNameEntry) openNameEntry();
+else showTitleScreen();
 return;
 }
 }
@@ -3529,6 +3880,7 @@ if (autoPilot && !keepPower) { aiBrain.runs++; saveAiBrain(); }
 ensureAudio();
 game.state = 'playing';
 game.loop = keepPower ? (game.loop || 1) : 1;
+game.usedAssist = keepPower ? (!!game.usedAssist || !!(fullPowerMode || godMode || autoPilot)) : !!(fullPowerMode || godMode || autoPilot);
 game.frame = 0;
 game.stage = (typeof stageNum === 'number') ? stageNum : 1;
 game.phase = (game.stage === 3 || game.stage === 4) ? 2 : 1;
@@ -3732,6 +4084,8 @@ const s5 = document.getElementById('selStage5');
 const bs = document.getElementById('btnStart');
 const bc = document.getElementById('btnCredits');
 if (bc) bc.addEventListener('click', () => startCreditsMode(true));
+const bhi = document.getElementById('btnOpenHiScore');
+if (bhi) bhi.addEventListener('click', () => { lastEnteredHiIdx = -1; openHiScorePanel(false); });
 const bm = document.getElementById('btnManual');
 const bo = document.getElementById('btnOpenStageSelect');
 const bcl = document.getElementById('btnCloseStageSelect');
@@ -3893,6 +4247,73 @@ const el = document.getElementById(id);
 if (el) el.addEventListener('click', () => closeSysMenu(false));
 });
 }
+[
+  ['volBgm', 'volBgmVal', 'bgm', false],
+  ['volSfx', 'volSfxVal', 'sfx', true],
+  ['volVoice', 'volVoiceVal', 'voice', false]
+].forEach(([inputId, valId, key, previewSfx]) => {
+  const inp = document.getElementById(inputId);
+  const valEl = document.getElementById(valId);
+  if (!inp || !valEl) return;
+  const pct = Math.round(audioVolumes[key] * 100);
+  inp.value = String(pct);
+  valEl.textContent = pct + '%';
+  inp.addEventListener('input', (e) => {
+    e.stopPropagation();
+    const p = Math.max(0, Math.min(100, Number(inp.value) || 0));
+    audioVolumes[key] = p / 100;
+    valEl.textContent = p + '%';
+    saveAudioVolumes();
+    applyAudioVolumes();
+  });
+  if (previewSfx) {
+    inp.addEventListener('change', () => {
+      ensureAudio();
+      applyAudioVolumes();
+      if (!muted && audioVolumes.sfx > 0 && sfx && sfx.shot) sfx.shot();
+    });
+  }
+});
+const btnSysHiScore = document.getElementById('btnSysHiScore');
+if (btnSysHiScore) btnSysHiScore.addEventListener('click', () => { closeSysMenu(false); lastEnteredHiIdx = -1; openHiScorePanel(false); });
+const btnCloseHiScore = document.getElementById('btnCloseHiScore');
+if (btnCloseHiScore) btnCloseHiScore.addEventListener('click', closeHiScorePanel);
+const hiScorePanel = document.getElementById('hiScorePanel');
+if (hiScorePanel) hiScorePanel.addEventListener('click', (e) => { if (e.target === hiScorePanel) closeHiScorePanel(); });
+const btnHiScoreRetry = document.getElementById('btnHiScoreRetry');
+if (btnHiScoreRetry) btnHiScoreRetry.addEventListener('click', () => { closeHiScorePanel(); startNewGame(game.stage, false); });
+const btnHiScoreTitle = document.getElementById('btnHiScoreTitle');
+if (btnHiScoreTitle) btnHiScoreTitle.addEventListener('click', () => { closeHiScorePanel(); showTitleScreen(); });
+document.querySelectorAll('#neSlots .ne-arrow').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const slot = Number(btn.getAttribute('data-slot'));
+    const dir = Number(btn.getAttribute('data-dir'));
+    neSlotIdx[slot] = (neSlotIdx[slot] + dir + NE_CHARS.length) % NE_CHARS.length;
+    syncNeDisplay();
+  });
+});
+const neTextInput = document.getElementById('neTextInput');
+if (neTextInput) {
+  neTextInput.addEventListener('input', () => {
+    const cleaned = neTextInput.value.toUpperCase().replace(/[^A-Z0-9\-!. ]/g, '').slice(0, 3);
+    neTextInput.value = cleaned;
+    for (let i = 0; i < 3; i++) {
+      const ch = cleaned[i] || 'A';
+      const pos = NE_CHARS.indexOf(ch);
+      neSlotIdx[i] = pos >= 0 ? pos : 0;
+      const el = document.getElementById('neChar' + i);
+      if (el) el.textContent = ch === ' ' ? '_' : ch;
+    }
+  });
+  neTextInput.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); submitNameEntry(false); }
+  });
+}
+const btnNameEntryOk = document.getElementById('btnNameEntryOk');
+if (btnNameEntryOk) btnNameEntryOk.addEventListener('click', () => submitNameEntry(false));
+const btnNameEntrySkip = document.getElementById('btnNameEntrySkip');
+if (btnNameEntrySkip) btnNameEntrySkip.addEventListener('click', () => submitNameEntry(true));
 function startCreditsMode(standalone) {
 ensureAudio();
 if (typeof closeSysMenu === 'function') closeSysMenu(false);
@@ -3945,8 +4366,9 @@ document.getElementById('modalActionBtn').addEventListener('click', action);
 document.getElementById('modalStageSelectBtn').addEventListener('click', showTitleScreen);
 }
 function addScore(pts) {
+if (fullPowerMode || godMode || autoPilot) game.usedAssist = true;
 game.score += pts;
-if (game.score > highScore) {
+if (!isAssistActive() && game.score > highScore) {
 highScore = game.score;
 saveHighScore(highScore);
 }
@@ -9751,6 +10173,8 @@ if (game.lives <= 0) {
 stopBgmLoop();
 game.state = 'gameover';
 game.gameOverTimer = 0;
+lastEnteredHiIdx = -1;
+pendingNameEntry = qualifiesForHiScore(game.score);
 if (overlay) overlay.classList.add('hidden');
 if (!muted && audioCtx) {
 if (bgmBuffers['9']) playAiTrack(9);
@@ -10122,6 +10546,7 @@ if (ex.timer >= ex.maxTimer) game.explosions.splice(i, 1);
 return;
 }
 if (game.state !== 'playing') return;
+if (fullPowerMode || godMode || autoPilot) game.usedAssist = true;
 game.frame++;
 if (game.briefingDelay > 0) {
 game.briefingDelay--;
@@ -17405,7 +17830,8 @@ if (gt > 45) {
 if (Math.floor(gt / 24) % 2 === 0) {
 ctx.font = 'bold 10px monospace';
 ctx.fillStyle = '#fde047';
-ctx.fillText('PRESS ENTER OR SPACE TO RETRY', W * 0.5, cy + 44);
+ctx.fillText(pendingNameEntry ? '★ NEW RECORD! ENTER / CLICK ★' : 'PRESS ENTER OR SPACE TO RETRY', W * 0.5, cy + 44);
+if (isAssistActive()) { ctx.font = 'bold 8px monospace'; ctx.fillStyle = '#94a3b8'; ctx.fillText('ASSIST ON: RANKING ENTRY DISABLED', W * 0.5, cy + 56); }
 }
 ctx.font = 'bold 8px monospace';
 ctx.fillStyle = '#94a3b8';
@@ -17529,8 +17955,9 @@ rafId = requestAnimationFrame(loop);
 canvas.addEventListener('pointerdown', () => {
 ensureAudio();
 if (game.state === 'credits' && game.cr && game.cr.t > 120) { game.cr.t = game.cr.t < 2150 ? 2150 : 2550; return; }
-if (game.state === 'gameover' && (game.gameOverTimer || 0) > 45) {
-startNewGame(game.stage, false);
+if (game.state === 'gameover' && (game.gameOverTimer || 0) > 45 && !isHiOrNameOpen()) {
+if (pendingNameEntry) openNameEntry();
+else startNewGame(game.stage, false);
 }
 });
 window.onload = () => {
@@ -17543,5 +17970,43 @@ loop();
 })();
 </script>
 
+
+  <div id="hiScorePanel" class="stage-sel-overlay hidden" role="dialog" aria-label="HIGH SCORES" style="z-index:80;">
+    <div class="stage-sel-card" style="width:min(480px,94vw);">
+      <div class="stage-sel-head">
+        <span class="stage-sel-title">🏆 HIGH SCORE RANKING</span>
+        <button id="btnCloseHiScore" class="ctrl-btn" type="button" style="padding:4px 10px; font-size:11px;">✕ 閉じる</button>
+      </div>
+      <table class="hi-table">
+        <thead>
+          <tr><th>RANK</th><th>NAME</th><th style="text-align:right;">SCORE</th><th>STAGE</th></tr>
+        </thead>
+        <tbody id="hiScoreBody"></tbody>
+      </table>
+      <div class="hi-btn-row" id="hiScoreGameOverBtns" style="display:none;">
+        <button id="btnHiScoreRetry" class="start-btn" type="button">もう一度出撃</button>
+        <button id="btnHiScoreTitle" class="start-btn manual-btn" type="button">タイトルへ</button>
+      </div>
+    </div>
+  </div>
+  <div id="nameEntryPanel" class="stage-sel-overlay hidden" role="dialog" aria-label="NAME ENTRY" style="z-index:85;">
+    <div class="stage-sel-card" style="width:min(420px,94vw);">
+      <div class="stage-sel-head">
+        <span class="stage-sel-title">★ NEW RECORD — NAME ENTRY</span>
+      </div>
+      <div class="ne-score-banner" id="neScoreBanner">SCORE 0000000</div>
+      <div style="font-size:11px; color:#94a3b8; margin-bottom:2px;">3文字のイニシャルを入力してください</div>
+      <div class="ne-slots" id="neSlots">
+        <div class="ne-slot"><button class="ne-arrow" type="button" data-slot="0" data-dir="1">▲</button><div class="ne-char" id="neChar0">A</div><button class="ne-arrow" type="button" data-slot="0" data-dir="-1">▼</button></div>
+        <div class="ne-slot"><button class="ne-arrow" type="button" data-slot="1" data-dir="1">▲</button><div class="ne-char" id="neChar1">A</div><button class="ne-arrow" type="button" data-slot="1" data-dir="-1">▼</button></div>
+        <div class="ne-slot"><button class="ne-arrow" type="button" data-slot="2" data-dir="1">▲</button><div class="ne-char" id="neChar2">A</div><button class="ne-arrow" type="button" data-slot="2" data-dir="-1">▼</button></div>
+      </div>
+      <input id="neTextInput" class="ne-text-input" type="text" maxlength="3" autocomplete="off" spellcheck="false" value="AAA" aria-label="イニシャル入力">
+      <div class="hi-btn-row">
+        <button id="btnNameEntryOk" class="start-btn" type="button">決定 / ENTRY</button>
+        <button id="btnNameEntrySkip" class="start-btn manual-btn" type="button">スキップ</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
