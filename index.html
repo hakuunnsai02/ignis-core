@@ -1417,6 +1417,44 @@
   </div>
 </div>
 
+  <div id="hiScorePanel" class="stage-sel-overlay hidden" role="dialog" aria-label="HIGH SCORES" style="z-index:80;">
+    <div class="stage-sel-card" style="width:min(480px,94vw);">
+      <div class="stage-sel-head">
+        <span class="stage-sel-title">🏆 HIGH SCORE RANKING</span>
+        <button id="btnCloseHiScore" class="ctrl-btn" type="button" style="padding:4px 10px; font-size:11px;">✕ 閉じる</button>
+      </div>
+      <table class="hi-table">
+        <thead>
+          <tr><th>RANK</th><th>NAME</th><th style="text-align:right;">SCORE</th><th>STAGE</th></tr>
+        </thead>
+        <tbody id="hiScoreBody"></tbody>
+      </table>
+      <div class="hi-btn-row" id="hiScoreGameOverBtns" style="display:none;">
+        <button id="btnHiScoreRetry" class="start-btn" type="button">もう一度出撃</button>
+        <button id="btnHiScoreTitle" class="start-btn manual-btn" type="button">タイトルへ</button>
+      </div>
+    </div>
+  </div>
+  <div id="nameEntryPanel" class="stage-sel-overlay hidden" role="dialog" aria-label="NAME ENTRY" style="z-index:85;">
+    <div class="stage-sel-card" style="width:min(420px,94vw);">
+      <div class="stage-sel-head">
+        <span class="stage-sel-title">★ NEW RECORD — NAME ENTRY</span>
+      </div>
+      <div class="ne-score-banner" id="neScoreBanner">SCORE 0000000</div>
+      <div style="font-size:11px; color:#94a3b8; margin-bottom:2px;">3文字のイニシャルを入力してください</div>
+      <div class="ne-slots" id="neSlots">
+        <div class="ne-slot"><button class="ne-arrow" type="button" data-slot="0" data-dir="1">▲</button><div class="ne-char" id="neChar0">A</div><button class="ne-arrow" type="button" data-slot="0" data-dir="-1">▼</button></div>
+        <div class="ne-slot"><button class="ne-arrow" type="button" data-slot="1" data-dir="1">▲</button><div class="ne-char" id="neChar1">A</div><button class="ne-arrow" type="button" data-slot="1" data-dir="-1">▼</button></div>
+        <div class="ne-slot"><button class="ne-arrow" type="button" data-slot="2" data-dir="1">▲</button><div class="ne-char" id="neChar2">A</div><button class="ne-arrow" type="button" data-slot="2" data-dir="-1">▼</button></div>
+      </div>
+      <input id="neTextInput" class="ne-text-input" type="text" maxlength="3" autocomplete="off" spellcheck="false" value="AAA" aria-label="イニシャル入力">
+      <div class="hi-btn-row">
+        <button id="btnNameEntryOk" class="start-btn" type="button">決定 / ENTRY</button>
+        <button id="btnNameEntrySkip" class="start-btn manual-btn" type="button">スキップ</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 (() => {
 const W = 480;
@@ -2984,7 +3022,7 @@ currentBgmTrack = trackId;
 }
 function startBgmLoop() {
 if (!audioCtx) return;
-[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(id => preloadAiBgm(id));
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].forEach(id => preloadAiBgm(id));
 if (bgmTimer) {
 resumeBriefingVoice();
 resumeOperatorVoice();
@@ -4480,6 +4518,7 @@ const btnNameEntrySkip = document.getElementById('btnNameEntrySkip');
 if (btnNameEntrySkip) btnNameEntrySkip.addEventListener('click', () => submitNameEntry(true));
 function startCreditsMode(standalone) {
 ensureAudio();
+if (typeof stopBgmLoop === 'function') stopBgmLoop();
 if (typeof closeSysMenu === 'function') closeSysMenu(false);
 overlay.classList.add('hidden');
 overlay.classList.remove('title-mode');
@@ -10948,22 +10987,9 @@ if (game.stage < 5) {
 startNewGame(game.stage + 1, true);
 return;
 } else {
-game.state = 'credits';
-player.x = -45; player.y = 135; player.tilt = 0; player.launchScale = 1; player.invuln = 0; player.respawnTimer = 0; player.respawnDelay = 0;
-game.cr = { t: 0, fgCd: 110, fg: [], ships: [
-{k:'ally_battleship',x:365,y:52,sc:0.26,sp:0.18,l:0},
-{k:'ally_battleship',x:150,y:44,sc:0.28,sp:0.21,l:0},
-{k:'ally_frigate',x:70,y:198,sc:0.28,sp:0.23,l:0},
-{k:'ally_cruiser',x:445,y:215,sc:0.32,sp:0.25,l:0},
-{k:'ally_battleship',x:385,y:196,sc:0.52,sp:0.42,l:1},
-{k:'ally_cruiser',x:140,y:82,sc:0.52,sp:0.46,l:1},
-{k:'ally_frigate',x:295,y:48,sc:0.44,sp:0.39,l:1},
-{k:'player',x:110,y:112,sc:0.52,sp:0.85,l:1},
-{k:'player',x:240,y:168,sc:0.46,sp:0.78,l:1},
-{k:'player',x:410,y:118,sc:0.58,sp:0.92,l:1},
-{k:'ally_cruiser',x:75,y:222,sc:0.84,sp:0.88,l:2},
-{k:'ally_frigate',x:430,y:36,sc:0.72,sp:0.80,l:2}
-]};
+if (typeof stopBgmLoop === 'function') stopBgmLoop();
+startCreditsMode(false);
+return;
 }
 }
 } else {
@@ -18135,42 +18161,5 @@ loop();
 </script>
 
 
-  <div id="hiScorePanel" class="stage-sel-overlay hidden" role="dialog" aria-label="HIGH SCORES" style="z-index:80;">
-    <div class="stage-sel-card" style="width:min(480px,94vw);">
-      <div class="stage-sel-head">
-        <span class="stage-sel-title">🏆 HIGH SCORE RANKING</span>
-        <button id="btnCloseHiScore" class="ctrl-btn" type="button" style="padding:4px 10px; font-size:11px;">✕ 閉じる</button>
-      </div>
-      <table class="hi-table">
-        <thead>
-          <tr><th>RANK</th><th>NAME</th><th style="text-align:right;">SCORE</th><th>STAGE</th></tr>
-        </thead>
-        <tbody id="hiScoreBody"></tbody>
-      </table>
-      <div class="hi-btn-row" id="hiScoreGameOverBtns" style="display:none;">
-        <button id="btnHiScoreRetry" class="start-btn" type="button">もう一度出撃</button>
-        <button id="btnHiScoreTitle" class="start-btn manual-btn" type="button">タイトルへ</button>
-      </div>
-    </div>
-  </div>
-  <div id="nameEntryPanel" class="stage-sel-overlay hidden" role="dialog" aria-label="NAME ENTRY" style="z-index:85;">
-    <div class="stage-sel-card" style="width:min(420px,94vw);">
-      <div class="stage-sel-head">
-        <span class="stage-sel-title">★ NEW RECORD — NAME ENTRY</span>
-      </div>
-      <div class="ne-score-banner" id="neScoreBanner">SCORE 0000000</div>
-      <div style="font-size:11px; color:#94a3b8; margin-bottom:2px;">3文字のイニシャルを入力してください</div>
-      <div class="ne-slots" id="neSlots">
-        <div class="ne-slot"><button class="ne-arrow" type="button" data-slot="0" data-dir="1">▲</button><div class="ne-char" id="neChar0">A</div><button class="ne-arrow" type="button" data-slot="0" data-dir="-1">▼</button></div>
-        <div class="ne-slot"><button class="ne-arrow" type="button" data-slot="1" data-dir="1">▲</button><div class="ne-char" id="neChar1">A</div><button class="ne-arrow" type="button" data-slot="1" data-dir="-1">▼</button></div>
-        <div class="ne-slot"><button class="ne-arrow" type="button" data-slot="2" data-dir="1">▲</button><div class="ne-char" id="neChar2">A</div><button class="ne-arrow" type="button" data-slot="2" data-dir="-1">▼</button></div>
-      </div>
-      <input id="neTextInput" class="ne-text-input" type="text" maxlength="3" autocomplete="off" spellcheck="false" value="AAA" aria-label="イニシャル入力">
-      <div class="hi-btn-row">
-        <button id="btnNameEntryOk" class="start-btn" type="button">決定 / ENTRY</button>
-        <button id="btnNameEntrySkip" class="start-btn manual-btn" type="button">スキップ</button>
-      </div>
-    </div>
-  </div>
 </body>
 </html>
