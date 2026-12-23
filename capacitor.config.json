@@ -1,0 +1,12 @@
+{
+  "appId": "com.igniscore.game",
+  "appName": "IGNIS CORE",
+  "webDir": ".",
+  "backgroundColor": "#050814",
+  "android": {
+    "backgroundColor": "#050814"
+  },
+  "ios": {
+    "backgroundColor": "#050814"
+  }
+}
